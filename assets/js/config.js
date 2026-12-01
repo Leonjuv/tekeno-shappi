@@ -26,9 +26,9 @@ window.CONFIG = {
   pais: 'EC',
   idioma: 'ES',
 
-  /* Cuántos productos se muestran como máximo. Con 100 salen todos los
+  /* Cuántos productos se muestran como máximo. Con 250 (el máximo de Shopify) salen todos los
      de la colección shappi de Tekeno, igual que en la tienda.      */
-  productos: 100,
+  productos: 250,
 
   /* Aviso «Importante» de cada tarjeta (pedido de Paul, 6 nov 2026).
      Sale al pasar el ratón o al tocar la etiqueta roja.            */
@@ -41,5 +41,6 @@ window.CONFIG = {
     { nombre: 'Celulares', etiqueta: 'celulares', imagen: 'assets/img/cat-celulares.jpg' },
     { nombre: 'Laptops', etiqueta: 'laptops', imagen: 'assets/img/cat-laptops.jpg' },
     { nombre: 'Tablets', etiqueta: 'tablets', imagen: 'assets/img/cat-tablets.jpg' },
+    { nombre: 'Relojes', etiqueta: 'smartwatches', imagen: 'assets/img/cat-relojes.jpg' },
   ],
 };

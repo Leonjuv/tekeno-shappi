@@ -203,7 +203,7 @@ em { font-style: normal; color: var(--morado); }
 .nota-compra a { color: var(--rosa); font-weight: 600; text-decoration: underline; }
 
 /* ── Categorías ───────────────────────────────────────────── */
-.categorias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.categorias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .categoria {
   position: relative; display: flex; align-items: flex-end; min-height: 300px;
   border-radius: var(--radio-grande); overflow: hidden; text-decoration: none;
@@ -263,7 +263,7 @@ em { font-style: normal; color: var(--morado); }
   /* Columna derecha: la burbuja se abre hacia la izquierda para no salirse de la pantalla */
   .tarjeta:nth-child(2n) .tarjeta__burbuja { left: auto; right: 0; }
   .tarjeta:nth-child(2n) .tarjeta__burbuja::after { left: auto; right: 18px; }
-  .categorias { grid-template-columns: repeat(3, 1fr); }
+  .categorias { grid-template-columns: repeat(2, 1fr); }
   .franja__lista { grid-template-columns: repeat(2, 1fr); }
   .columnas, .pasos { grid-template-columns: repeat(2, 1fr); }
 }

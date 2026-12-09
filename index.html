@@ -27,8 +27,8 @@
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preload" href="assets/fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.shopify.com">
-<link rel="stylesheet" href="assets/css/estilos.css?v=6">
-<link rel="stylesheet" href="assets/css/condiciones.css?v=1">
+<link rel="stylesheet" href="assets/css/estilos.css?v=8">
+<link rel="stylesheet" href="assets/css/condiciones.css?v=2">
 </head>
 <body>
 
@@ -183,12 +183,13 @@
 <section class="seccion seccion--oscura" id="como-funciona">
   <div class="contenedor">
     <h2 class="seccion__titulo">Así compras Shappi en Tekeno</h2>
-    <ol class="pasos">
-      <li><span>1</span><h3>Eliges tu equipo</h3><p>Entras al catálogo de Shappi en Tekeno y lo agregas al carrito.</p></li>
-      <li><span>2</span><h3>Haces un pedido aparte</h3><p>Los equipos de Shappi se compran solos. Si quieres otros productos de Tekeno, los pides en otra compra.</p></li>
-      <li><span>3</span><h3>Pagas como te acomode</h3><p>Con tarjeta o desde tu banco por Place2Pay. También en cuotas.</p></li>
-      <li><span>4</span><h3>Shappi lo trae desde EE.UU.</h3><p>Se encarga del envío y de la aduana, así que tú no haces ningún trámite.</p></li>
-      <li><span>5</span><h3>Lo recibes en tu casa</h3><p>Shappi te lo entrega a domicilio y desde ahí tienes 30 días de garantía.</p></li>
+    <div class="pasos__pista" aria-hidden="true"><span></span></div>
+    <ol class="pasos" data-pasos>
+      <li style="--i:0"><span class="pasos__num">01</span><h3>Eliges tu equipo</h3><p>Entras al catálogo de Shappi en Tekeno y lo agregas al carrito.</p></li>
+      <li style="--i:1"><span class="pasos__num">02</span><h3>Haces un pedido aparte</h3><p>Los equipos de Shappi se compran solos. Si quieres otros productos de Tekeno, los pides en otra compra.</p></li>
+      <li style="--i:2"><span class="pasos__num">03</span><h3>Pagas como te acomode</h3><p>Con tarjeta o desde tu banco por Place2Pay. También en cuotas.</p></li>
+      <li style="--i:3"><span class="pasos__num">04</span><h3>Shappi lo trae desde EE.UU.</h3><p>Se encarga del envío y de la aduana, así que tú no haces ningún trámite.</p></li>
+      <li style="--i:4"><span class="pasos__num">05</span><h3>Lo recibes en tu casa</h3><p>Shappi te lo entrega a domicilio y desde ahí tienes 30 días de garantía.</p></li>
     </ol>
   </div>
 </section>
@@ -293,8 +294,9 @@
 {"@type":"Question","name":"¿Y si necesito ayuda?","acceptedAnswer":{"@type":"Answer","text":"Escríbenos a info@tekeno.com y te respondemos."}}
 ]}
 </script>
-<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/config.js?v=5"></script>
 <script src="assets/js/productos.js?v=4"></script>
-<script src="assets/js/condiciones.js?v=1" defer></script>
+<script src="assets/js/condiciones.js?v=2" defer></script>
+<script src="assets/js/pasos.js?v=1" defer></script>
 </body>
 </html>

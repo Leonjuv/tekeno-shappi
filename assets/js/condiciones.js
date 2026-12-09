@@ -1,7 +1,8 @@
 /* ───────────────────────────────────────────────────────────────
    «Nuestras condiciones»: Premium frente a Excelente.
-   Los datos salen de CONFIG.condiciones (config.js) y los precios
-   de los productos que ya trae productos.js.
+   Dos fotos alineadas (Premium abajo, Excelente encima recortada por
+   el divisor) y una lupa que sigue al ratón o al dedo.
+   Los datos salen de CONFIG.condiciones (config.js).
    ─────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
@@ -14,6 +15,7 @@
   var URL_COLECCION = TIENDA + '/collections/' + (C.coleccion || 'shappi');
   var RUTA = 'assets/img/condiciones/';
   var NOMBRES = { premium: 'Premium', excelente: 'Excelente' };
+  var TAMANOS = '(max-width: 1023px) 92vw, 600px';
 
   /* ── Iconos lineales ─────────────────────────────────────── */
   var ICONOS = {
@@ -36,53 +38,11 @@
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function dinero(n, moneda) {
-    try { return new Intl.NumberFormat('es-EC', { style: 'currency', currency: moneda || 'USD' }).format(n); }
-    catch (e) { return '$' + Number(n).toFixed(2); }
-  }
-  function srcset(clave) {
-    return [600, 900, 1200].map(function (w) { return RUTA + clave + '-' + w + '.webp ' + w + 'w'; }).join(', ');
-  }
-  /* Pasa un punto en % de la foto a % del escenario cuadrado (object-fit: contain). */
-  function aEscenario(cat, x, y) {
-    var w = cat.ancho || 1, h = cat.alto || 1;
-    if (w < h) return [(1 - w / h) * 50 + x * w / h, y];
-    return [x, (1 - h / w) * 50 + y * h / w];
+  function srcset(base) {
+    return [600, 900, 1200].map(function (w) { return RUTA + base + '-' + w + '.webp ' + w + 'w'; }).join(', ');
   }
   /* Las url() en variables CSS se resuelven desde la hoja de estilos: van absolutas. */
   function absoluta(r) { try { return new URL(r, document.baseURI).href; } catch (e) { return r; } }
-  function tags(p) { return (p.tags || []).map(function (t) { return String(t).toLowerCase(); }); }
-
-  /* ── Precios por categoría y condición ───────────────────── */
-  function precios(productos, cat) {
-    var etq = String(cat.etiqueta).toLowerCase();
-    var res = { premium: null, excelente: null, ahorro: 0, moneda: 'USD' };
-    var porTitulo = {};
-    (productos || []).forEach(function (p) {
-      var t = tags(p);
-      if (t.indexOf(etq) === -1 || p.availableForSale === false) return;
-      var cond = t.indexOf('premium') !== -1 ? 'premium' : (t.indexOf('excelente') !== -1 ? 'excelente' : '');
-      if (!cond) return;
-      var pr = p.priceRange && p.priceRange.minVariantPrice;
-      if (!pr) return;
-      var n = Number(pr.amount);
-      res.moneda = pr.currencyCode || res.moneda;
-      if (res[cond] === null || n < res[cond]) res[cond] = n;
-      var clave = String(p.title).trim().toLowerCase();
-      porTitulo[clave] = porTitulo[clave] || {};
-      var prev = porTitulo[clave][cond];
-      if (prev == null || n < prev) porTitulo[clave][cond] = n;
-    });
-    /* «Ahorras hasta»: el mismo modelo en las dos condiciones, el mayor ahorro. */
-    Object.keys(porTitulo).forEach(function (k) {
-      var m = porTitulo[k];
-      if (m.premium && m.excelente && m.excelente < m.premium) {
-        var a = Math.floor((1 - m.excelente / m.premium) * 100);
-        if (a > res.ahorro) res.ahorro = a;
-      }
-    });
-    return res;
-  }
 
   /* ── Una instancia de la sección ─────────────────────────── */
   function iniciar(raiz) {
@@ -110,32 +70,29 @@
       '<button type="button" role="tab" class="cond__seg" data-cond="premium">★ Premium</button>' +
       '<button type="button" role="tab" class="cond__seg" data-cond="excelente">✓ Excelente</button>';
 
-    /* Escenario */
+    /* Escenario: foto Premium abajo y capa Excelente encima, recortada por el divisor */
     var lienzo = raiz.querySelector('[data-lienzo]');
-    var mundo = function (clase) {
-      return '<div class="esc__mundo">' +
-        '<img class="esc__foto" alt="" draggable="false" sizes="(max-width: 749px) 92vw, 560px">' +
-        '<div class="esc__marcas ' + clase + '"></div></div>';
-    };
+    var mundo =
+      '<div class="esc__mundo">' +
+        '<img class="esc__foto esc__foto--premium" alt="" draggable="false" sizes="' + TAMANOS + '">' +
+        '<img class="esc__foto esc__foto--excelente" alt="" draggable="false" sizes="' + TAMANOS + '">' +
+        '<div class="esc__marcas"></div>' +
+      '</div>';
     lienzo.innerHTML =
-      mundo('esc__marcas--divisor') +
+      mundo +
       '<span class="esc__rotulo esc__rotulo--izq">★ Premium</span>' +
       '<span class="esc__rotulo esc__rotulo--der">✓ Excelente</span>' +
-      '<svg class="esc__lineas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-        '<line data-linea="0"/><line data-linea="1"/></svg>' +
-      '<span class="esc__punto" data-punto="0"></span><span class="esc__punto" data-punto="1"></span>' +
-      '<div class="lupa" data-lupa="0" aria-hidden="true">' + mundo('esc__marcas--cond') + '</div>' +
-      '<div class="lupa" data-lupa="1" aria-hidden="true">' + mundo('esc__marcas--cond') + '</div>' +
-      '<div class="lupa lupa--libre" data-lupa-libre aria-hidden="true">' + mundo('esc__marcas--divisor') + '</div>' +
+      '<div class="lupa" data-lupa aria-hidden="true">' + mundo + '</div>' +
       '<div class="esc__divisor" role="slider" tabindex="0" aria-label="Comparar Premium y Excelente" ' +
         'aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% Premium">' +
         '<span class="esc__asa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6"/></svg></span>' +
       '</div>';
 
     var escenario = raiz.querySelector('.cond__escenario');
-    var fotos = lienzo.querySelectorAll('.esc__foto');
+    var fotosPremium = lienzo.querySelectorAll('.esc__foto--premium');
+    var fotosExcelente = lienzo.querySelectorAll('.esc__foto--excelente');
     var divisor = lienzo.querySelector('.esc__divisor');
-    var lupaLibre = lienzo.querySelector('[data-lupa-libre]');
+    var lupa = lienzo.querySelector('[data-lupa]');
     var info = raiz.querySelector('[data-info]');
     var distancia = raiz.querySelector('[data-distancia]');
 
@@ -144,28 +101,21 @@
 
     /* ── Pintar ───────────────────────────────────────────── */
     function pintarEscenario(cat) {
-      lienzo.style.setProperty('--mascara', 'url("' + absoluta(RUTA + cat.clave + '-mascara.webp') + '")');
-      lienzo.style.setProperty('--z', cat.zoom || 3.5);
-      lienzo.style.setProperty('--lw', cat.diametro || 34);
-      fotos.forEach(function (img) {
+      var conFoto = cat.fotoExcelente !== false;
+      lienzo.classList.toggle('con-foto-excelente', conFoto);
+      lienzo.style.setProperty('--mascara', conFoto ? 'none' : 'url("' + absoluta(RUTA + cat.clave + '-mascara.webp') + '")');
+      fotosPremium.forEach(function (img) {
         img.srcset = srcset(cat.clave);
         img.src = RUTA + cat.clave + '-900.webp';
       });
-      (cat.lupas || []).slice(0, 2).forEach(function (l, i) {
-        var a = aEscenario(cat, l.at[0], l.at[1]);
-        var lupa = lienzo.querySelector('[data-lupa="' + i + '"]');
-        lupa.style.setProperty('--ax', a[0]);
-        lupa.style.setProperty('--ay', a[1]);
-        lupa.style.setProperty('--px', l.pos[0]);
-        lupa.style.setProperty('--py', l.pos[1]);
-        if (l.zoom) lupa.style.setProperty('--z', l.zoom);
-        if (l.diametro) lupa.style.setProperty('--lw', l.diametro);
-        var punto = lienzo.querySelector('[data-punto="' + i + '"]');
-        punto.style.left = a[0] + '%';
-        punto.style.top = a[1] + '%';
-        var linea = lienzo.querySelector('[data-linea="' + i + '"]');
-        linea.setAttribute('x1', a[0]); linea.setAttribute('y1', a[1]);
-        linea.setAttribute('x2', l.pos[0]); linea.setAttribute('y2', l.pos[1]);
+      fotosExcelente.forEach(function (img) {
+        if (conFoto) {
+          img.srcset = srcset(cat.clave + '-exc');
+          img.src = RUTA + cat.clave + '-exc-900.webp';
+        } else {
+          img.removeAttribute('srcset');
+          img.removeAttribute('src');
+        }
       });
     }
 
@@ -174,19 +124,7 @@
       var c = estado.cond;
       var textos = D[c] || {};
       var pantalla = cat.pantallaSiemprePremium ? D.premium.pantalla : textos.pantalla;
-      var pr = precios(window.SHAPPI_PRODUCTOS, cat);
-      var desde = pr[c];
       var url = URL_COLECCION + '/' + cat.etiqueta + '+' + c;
-
-      var precioHtml = '';
-      if (window.SHAPPI_PRODUCTOS && desde !== null) {
-        precioHtml = '<p class="info__precio">Desde <strong>' + dinero(desde, pr.moneda) + '</strong></p>';
-        if (c === 'excelente' && pr.ahorro > 0) {
-          precioHtml += '<p class="info__ahorro">Ahorras hasta ' + pr.ahorro + '% vs Premium</p>';
-        }
-      } else if (!window.SHAPPI_PRODUCTOS) {
-        precioHtml = '<p class="info__precio info__precio--cargando" aria-hidden="true"></p>';
-      }
 
       info.innerHTML =
         '<h3 class="info__titulo">' + (c === 'premium' ? '★ ' : '✓ ') + NOMBRES[c] + '</h3>' +
@@ -197,7 +135,6 @@
         '</dl>' +
         '<p class="info__nota">' + icono('check') + escapar(D.nota) + '</p>' +
         '<p class="info__chip">' + icono('escudo') + escapar(D.chipGarantia) + '</p>' +
-        precioHtml +
         '<a class="boton boton--principal info__boton" href="' + url + '" target="_blank" rel="noopener">Ver ' +
           escapar(cat.nombre.toLowerCase()) + ' ' + NOMBRES[c] + '</a>';
 
@@ -217,7 +154,6 @@
       });
       tabsCond.classList.toggle('es-excelente', estado.cond === 'excelente');
       raiz.querySelector('[role="tabpanel"]').setAttribute('aria-labelledby', raiz.id + '-tab-' + cats[estado.cat].clave);
-      lienzo.classList.toggle('cond-excelente', estado.cond === 'excelente');
     }
 
     function ponerDivisor(v, animar) {
@@ -238,19 +174,19 @@
     }
 
     /* Crossfade de 250 ms entre categorías */
-    var cargando = 0;
+    var turnoActual = 0;
     function cambiarCategoria(i, primera) {
       estado.cat = i;
       var cat = cats[i];
-      var turno = ++cargando;
+      var turno = ++turnoActual;
       escenario.classList.add('cambiando');
       setTimeout(function () {
-        if (turno !== cargando) return;
+        if (turno !== turnoActual) return;
         escenario.classList.add('cargando');
         pintarEscenario(cat);
-        var img = fotos[0];
+        var img = fotosPremium[0];
         var listo = function () {
-          if (turno !== cargando) return;
+          if (turno !== turnoActual) return;
           escenario.classList.remove('cargando', 'cambiando');
         };
         if (img.complete && img.naturalWidth) listo();
@@ -270,7 +206,7 @@
       guardarUrl();
     }
 
-    /* ── Eventos de las pestañas ─────────────────────────── */
+    /* ── Pestañas ────────────────────────────────────────── */
     function teclasTabs(cont, alElegir) {
       cont.addEventListener('keydown', function (e) {
         var bs = Array.prototype.slice.call(cont.querySelectorAll('[role="tab"]'));
@@ -307,7 +243,7 @@
     divisor.addEventListener('pointerdown', function (e) {
       arrastrando = true;
       divisor.setPointerCapture(e.pointerId);
-      ocultarLibre();
+      ocultarLupa();
       e.preventDefault();
     });
     divisor.addEventListener('pointermove', function (e) {
@@ -327,67 +263,62 @@
       ponerDivisor(v, false);
     });
 
-    /* ── Lupa libre: cursor en escritorio, mantener pulsado en móvil ── */
-    function moverLibre(e) {
+    /* ── Lupa: sigue al ratón en escritorio; en móvil, mantener pulsado ── */
+    function moverLupa(e) {
       var p = porcentaje(e);
-      lupaLibre.style.setProperty('--ax', p[0]);
-      lupaLibre.style.setProperty('--ay', p[1]);
-      lupaLibre.style.setProperty('--px', p[0]);
-      lupaLibre.style.setProperty('--py', p[1]);
+      lupa.style.setProperty('--ax', p[0]);
+      lupa.style.setProperty('--ay', p[1]);
     }
-    function ocultarLibre() { lienzo.classList.remove('libre-activa'); }
+    function ocultarLupa() { lienzo.classList.remove('lupa-activa'); }
     var finoConHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     lienzo.addEventListener('pointermove', function (e) {
-      if (arrastrando || e.target.closest('.esc__divisor')) { ocultarLibre(); return; }
+      if (arrastrando || e.target.closest('.esc__divisor')) { ocultarLupa(); return; }
       if (e.pointerType === 'mouse' && finoConHover.matches) {
-        moverLibre(e);
-        lienzo.classList.add('libre-activa');
-      } else if (lienzo.classList.contains('libre-activa')) {
-        moverLibre(e);
+        moverLupa(e);
+        lienzo.classList.add('lupa-activa');
+      } else if (lienzo.classList.contains('lupa-activa')) {
+        moverLupa(e);
       }
     });
-    lienzo.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') ocultarLibre(); });
+    lienzo.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') ocultarLupa(); });
 
     var temporizador = null;
     lienzo.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' || e.target.closest('.esc__divisor')) return;
       clearTimeout(temporizador);
-      temporizador = setTimeout(function () { moverLibre(e); lienzo.classList.add('libre-activa'); }, 350);
+      temporizador = setTimeout(function () { moverLupa(e); lienzo.classList.add('lupa-activa'); }, 350);
     });
     ['pointerup', 'pointercancel'].forEach(function (t) {
       lienzo.addEventListener(t, function (e) {
         if (e.pointerType === 'mouse') return;
         clearTimeout(temporizador);
-        ocultarLibre();
+        ocultarLupa();
       });
     });
     lienzo.addEventListener('touchmove', function (e) {
-      if (lienzo.classList.contains('libre-activa')) {
+      if (lienzo.classList.contains('lupa-activa')) {
         e.preventDefault();
         var t = e.touches[0];
-        moverLibre({ clientX: t.clientX, clientY: t.clientY });
+        moverLupa({ clientX: t.clientX, clientY: t.clientY });
       } else { clearTimeout(temporizador); }
     }, { passive: false });
-    lienzo.addEventListener('contextmenu', function (e) { if (lienzo.classList.contains('libre-activa')) e.preventDefault(); });
+    lienzo.addEventListener('contextmenu', function (e) { if (lienzo.classList.contains('lupa-activa')) e.preventDefault(); });
 
-    /* ── Precarga de las cuatro fotos al acercarse ───────── */
+    /* ── Precarga de todas las fotos al acercarse ────────── */
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (ents) {
         if (!ents.some(function (en) { return en.isIntersecting; })) return;
         io.disconnect();
         cats.forEach(function (c) {
-          var im = new Image();
-          im.sizes = '(max-width: 749px) 92vw, 560px';
-          im.srcset = srcset(c.clave);
-          var m = new Image(); m.src = RUTA + c.clave + '-mascara.webp';
+          [c.clave].concat(c.fotoExcelente !== false ? [c.clave + '-exc'] : []).forEach(function (base) {
+            var im = new Image();
+            im.sizes = TAMANOS;
+            im.srcset = srcset(base);
+          });
         });
-        var t = new Image(); t.src = D.textura;
       }, { rootMargin: '400px 0px' });
       io.observe(raiz);
     }
-
-    /* Precios cuando llegan los productos */
-    document.addEventListener('shappi:productos', pintarInfo);
 
     ponerDivisor(50, false);
     cambiarCategoria(estado.cat, true);

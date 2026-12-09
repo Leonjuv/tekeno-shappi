@@ -285,14 +285,26 @@ em { font-style: normal; color: var(--morado); }
 .condicion dd { margin: 0; color: var(--gris); font-size: 15px; }
 
 /* ── Así funciona ─────────────────────────────────────────── */
-.pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; list-style: none; padding: 0; margin: 32px 0 0; }
-.pasos li { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radio-grande); padding: 22px; }
-.pasos span {
-  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
-  border-radius: 50%; background: var(--morado); color: #fff; font-weight: 600; margin-bottom: 14px;
+.pasos__pista { position: relative; height: 4px; margin: 36px 0 0; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.pasos__pista span { position: absolute; inset: 0 auto 0 0; width: calc((var(--activo, 0) + 1) * 20%); background: linear-gradient(90deg, var(--morado), var(--morado-claro)); border-radius: 4px; transition: width .5s ease; }
+.pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; list-style: none; padding: 0; margin: 20px 0 0; }
+.pasos li {
+  position: relative; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radio-grande);
+  padding: 22px; cursor: pointer; transition: background-color .3s ease, border-color .3s ease, transform .3s ease, opacity .5s ease;
 }
-.pasos h3 { font-size: 17px; }
+.pasos li:hover { border-color: rgba(164,107,255,.6); }
+.pasos li.es-activo { background: rgba(133,51,255,.16); border-color: var(--morado-claro); transform: translateY(-4px); }
+.pasos li:focus-visible { outline: 2px solid var(--morado-claro); outline-offset: 3px; }
+.pasos__num {
+  display: block; font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -.03em; margin-bottom: 14px;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(164,107,255,.75); transition: color .3s ease, -webkit-text-stroke-color .3s ease;
+}
+.pasos li.es-activo .pasos__num, .pasos li:hover .pasos__num { color: var(--morado-claro); -webkit-text-stroke-color: var(--morado-claro); }
+.pasos h3 { font-size: 18px; }
 .pasos p { color: rgba(255,255,255,.72); font-size: 15px; margin: 0; }
+/* Aparecen uno tras otro al llegar a la sección */
+.pasos.por-ver li { opacity: 0; transform: translateY(16px); }
+.pasos.visto li { transition-delay: calc(var(--i) * 90ms); }
 
 /* ── Preguntas ────────────────────────────────────────────── */
 .faq { margin-top: 28px; border-top: 1px solid var(--borde); }
@@ -339,13 +351,17 @@ em { font-style: normal; color: var(--morado); }
   .categorias { grid-template-columns: repeat(2, 1fr); }
   .beneficios__lista { grid-template-columns: repeat(3, 1fr); }
   .pasos { grid-template-columns: repeat(2, 1fr); }
+  .pasos__pista { display: none; }
   .reacondicionado { grid-template-columns: 1fr; gap: 32px; }
 }
 
 @media (max-width: 749px) {
   .seccion { padding: 48px 0; }
-  .aviso-superior { font-size: 12px; }
-  .aviso-superior__lista { gap: 4px 16px; }
+  .aviso-superior { font-size: 13px; }
+  .aviso-superior__lista { display: grid; justify-items: center; padding-top: 9px; padding-bottom: 9px; }
+  .aviso-superior__lista li { grid-area: 1 / 1; opacity: 0; animation: rotar 9s infinite; }
+  .aviso-superior__lista li:nth-child(2) { animation-delay: 3s; }
+  .aviso-superior__lista li:nth-child(3) { animation-delay: 6s; }
   .portada__fondo img { object-position: center 25%; }
   .portada::after { background: linear-gradient(180deg, rgba(12,12,28,.7) 0%, rgba(12,12,28,.8) 50%, var(--noche) 92%); }
   .portada__contenido { padding: 40px 20px 40px; }
@@ -354,8 +370,19 @@ em { font-style: normal; color: var(--morado); }
   .confianza__lista { grid-template-columns: 1fr; gap: 14px; }
   .confianza__lista li + li { border-left: 0; border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; }
   .confianza strong { font-size: 19px; }
-  .beneficios__lista { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .beneficio:first-child { grid-column: 1 / -1; }
+  .beneficios { padding: 32px 0; }
+  .beneficios__lista {
+    display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0; padding: 0 20px 4px; scroll-padding: 0 20px;
+  }
+  .beneficios__lista::-webkit-scrollbar { display: none; }
+  .beneficio { flex: 0 0 62%; scroll-snap-align: start; padding: 18px; border: 1px solid var(--borde); border-radius: var(--radio-grande); }
+  .pasos__pista { display: none; }
+  .pasos { gap: 12px; }
+  .pasos li { display: grid; grid-template-columns: 76px 1fr; column-gap: 14px; align-items: start; padding: 18px; }
+  .pasos li.es-activo { transform: none; }
+  .pasos__num { grid-row: span 2; font-size: 52px; margin: 0; }
+  .pasos h3 { margin-bottom: 4px; }
   .fila { grid-auto-columns: 46%; gap: 12px; }
   .grupo__flecha { display: none; }
   .grupo__titulo { font-size: 19px; }
@@ -376,8 +403,18 @@ em { font-style: normal; color: var(--morado); }
   .marcas__logo--shappi { height: 17px; }
 }
 
+@keyframes rotar {
+  0% { opacity: 0; transform: translateY(6px); }
+  4%, 30% { opacity: 1; transform: none; }
+  34%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .tarjeta, .categoria img, .boton { transition: none; }
   .tarjeta--hueco { animation: none; }
+  .pasos li, .pasos__pista span { transition: none; }
+  .pasos.por-ver li { opacity: 1; transform: none; }
+  .aviso-superior__lista li { animation: none; }
+  .aviso-superior__lista li:first-child { opacity: 1; }
 }

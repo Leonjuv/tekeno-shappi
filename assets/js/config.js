@@ -45,15 +45,12 @@ window.CONFIG = {
     { nombre: 'Relojes inteligentes', etiqueta: 'smartwatches', imagen: 'assets/img/cat-relojes.jpg', alt: 'Relojes inteligentes reacondicionados' },
   ],
 
-  /* Sección «Nuestras condiciones». La textura es una capa de rayones
-     con transparencia; «intensidad» va de 0 a 100. Coordenadas en % de la foto:
-     «at» es el punto que amplía la lupa y «pos» dónde se dibuja la lupa
-     (en % del escenario cuadrado). «diametro» en % del ancho.        */
+  /* Sección «Nuestras condiciones». Cada categoría usa dos fotos
+     alineadas: la Premium (sin marcas) y la Excelente (con marcas),
+     en assets/img/condiciones/<clave>-<ancho>.webp y <clave>-exc-<ancho>.webp.
+     Si una categoría aún no tiene foto Excelente («fotoExcelente: false»),
+     se simulan los rayones con la textura sobre su máscara.          */
   condiciones: {
-    eyebrow: 'Nuestras condiciones',
-    titulo: 'Dos condiciones.',
-    tituloCursiva: 'Mismo rendimiento.',
-    subtitulo: 'La condición describe el aspecto del equipo, no cómo funciona.',
     textura: 'assets/img/condiciones/textura-marcas.webp',
     intensidad: 70,
     premium: {
@@ -69,15 +66,11 @@ window.CONFIG = {
     nota: 'Funciona al 100% en ambas condiciones. Solo cambia la estética.',
     chipGarantia: 'Misma garantía en ambas condiciones',
     categorias: [
-      { clave: 'phones', nombre: 'Celulares', etiqueta: 'celulares', cuerpo: 'Cuerpo', ancho: 1600, alto: 2000,
-        lupas: [ { at: [30, 31.5], pos: [82, 26] }, { at: [18, 63], pos: [18, 84] } ] },
-      { clave: 'tablets', nombre: 'Tablets', etiqueta: 'tablets', cuerpo: 'Cuerpo', ancho: 1600, alto: 2000,
-        lupas: [ { at: [15.6, 58.5], pos: [18, 84] }, { at: [30, 31.5], pos: [82, 26] } ] },
-      { clave: 'watches', nombre: 'Relojes', etiqueta: 'smartwatches', cuerpo: 'Caja', ancho: 1600, alto: 2000,
-        lupas: [ { at: [69.4, 34.5], pos: [82, 84] }, { at: [50.5, 62], pos: [18, 84] } ] },
-      { clave: 'laptops', nombre: 'Laptops', etiqueta: 'laptops', cuerpo: 'Carcasa y teclado', ancho: 2000, alto: 1600,
-        pantallaSiemprePremium: true,
-        lupas: [ { at: [56, 66.2], pos: [82, 82] }, { at: [40.5, 68], pos: [18, 30] } ] },
+      { clave: 'phones', nombre: 'Celulares', etiqueta: 'celulares', cuerpo: 'Cuerpo', fotoExcelente: true },
+      { clave: 'tablets', nombre: 'Tablets', etiqueta: 'tablets', cuerpo: 'Cuerpo', fotoExcelente: true },
+      { clave: 'watches', nombre: 'Relojes', etiqueta: 'smartwatches', cuerpo: 'Caja', fotoExcelente: true },
+      { clave: 'laptops', nombre: 'Laptops', etiqueta: 'laptops', cuerpo: 'Carcasa y teclado', fotoExcelente: false,
+        pantallaSiemprePremium: true },
     ],
   },
 };

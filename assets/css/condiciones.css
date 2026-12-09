@@ -44,7 +44,7 @@
 .cond__escenario { transition: opacity .25s ease; }
 .cond__escenario.cambiando { opacity: 0; }
 .esc__lienzo {
-  --div: 50; --int: .7; --z: 3.5; --lw: 34;
+  --div: 50; --int: .7;
   position: relative; aspect-ratio: 1 / 1; container-type: inline-size; border-radius: var(--radio-grande);
   background: #fff; border: 1px solid var(--borde); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
@@ -53,17 +53,18 @@
   content: ''; position: absolute; inset: 0; z-index: 9;
   background: linear-gradient(100deg, #f4f4f6 30%, #ececf0 50%, #f4f4f6 70%); background-size: 200% 100%; animation: brillo 1.4s linear infinite;
 }
-.esc__mundo { position: absolute; inset: 0; isolation: isolate; }
+.esc__mundo { position: absolute; inset: 0; }
 .esc__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* Excelente encima de Premium; el divisor deja ver Excelente a su derecha */
+.esc__foto--excelente, .esc__marcas { clip-path: inset(0 0 0 calc(var(--div) * 1%)); }
+.esc__foto--excelente:not([src]) { display: none; }
 .esc__marcas {
-  position: absolute; inset: 0; pointer-events: none;
-  background: var(--textura) center / cover no-repeat;
-  opacity: var(--int);
+  position: absolute; inset: 0; pointer-events: none; display: none;
+  background: var(--textura) center / cover no-repeat; opacity: var(--int);
   -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat;
 }
-.esc__marcas--divisor { clip-path: inset(0 0 0 calc(var(--div) * 1%)); }
-.esc__marcas--cond { opacity: 0; transition: opacity .25s ease; }
-.cond-excelente .esc__marcas--cond { opacity: var(--int); }
+/* Sin foto Excelente (laptops por ahora): rayones simulados con la textura */
+.esc__lienzo:not(.con-foto-excelente) .esc__marcas { display: block; }
 
 .esc__rotulo {
   position: absolute; top: 12px; z-index: 4; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -84,28 +85,23 @@
 }
 .esc__asa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Lupas */
-.esc__lineas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
-.esc__lineas line { stroke: var(--acento); stroke-width: 1.5; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-.esc__punto {
-  position: absolute; z-index: 3; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
-  background: #fff; border: 3px solid var(--acento); box-shadow: 0 0 0 4px rgba(133,51,255,.2); pointer-events: none;
-}
+/* Lupa que sigue al cursor (o al dedo con pulsación larga) */
 .lupa {
-  --ax: 50; --ay: 50; --px: 50; --py: 50;
-  position: absolute; z-index: 5; width: calc(var(--lw) * 1cqw); height: calc(var(--lw) * 1cqw);
-  left: calc(var(--px) * 1cqw - var(--lw) * .5cqw); top: calc(var(--py) * 1cqw - var(--lw) * .5cqw);
-  border-radius: 50%; overflow: hidden; background: #fff; border: 3px solid #fff;
-  box-shadow: 0 0 0 1px var(--borde), 0 10px 26px rgba(12,12,28,.18); pointer-events: none;
+  --ax: 50; --ay: 50; --lw: 34; --z: 2.6;
+  position: absolute; z-index: 7; width: calc(var(--lw) * 1cqw); height: calc(var(--lw) * 1cqw);
+  left: calc(var(--ax) * 1cqw - var(--lw) * .5cqw); top: calc(var(--ay) * 1cqw - var(--lw) * .5cqw);
+  border-radius: 50%; overflow: hidden; background: #fff; border: 3px solid var(--acento);
+  box-shadow: 0 10px 26px rgba(12,12,28,.22); pointer-events: none;
+  opacity: 0; transform: scale(.85); transition: opacity .15s ease, transform .15s ease;
 }
 .lupa .esc__mundo {
   inset: auto; width: 100cqw; height: 100cqw; transform-origin: 0 0; transform: scale(var(--z));
   left: calc(var(--lw) * .5cqw - 3px - var(--ax) * var(--z) * 1cqw);
   top: calc(var(--lw) * .5cqw - 3px - var(--ay) * var(--z) * 1cqw);
 }
-.lupa--libre { --lw: 30; z-index: 7; opacity: 0; transform: scale(.85); transition: opacity .15s ease, transform .15s ease; border-color: var(--acento); }
-.libre-activa .lupa--libre { opacity: 1; transform: none; }
-.libre-activa .esc__lienzo, .esc__lienzo.libre-activa { cursor: none; }
+.lupa-activa .lupa { opacity: 1; transform: none; }
+.esc__lienzo.lupa-activa { cursor: none; }
+@media (max-width: 749px) { .lupa { --lw: 44; } }
 
 .cond__pista { font-size: 13px; color: var(--gris); text-align: center; margin: 12px 0 4px; }
 .solo-movil { display: none; }
@@ -134,11 +130,7 @@
 .info__fila .ic { color: var(--acento); }
 .info__nota { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinta); margin-bottom: 10px; }
 .info__nota .ic { color: var(--lima-tinta); }
-.info__chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(133,51,255,.1); color: var(--acento); font-size: 13px; font-weight: 600; margin-bottom: 18px; }
-.info__precio { font-size: 15px; color: var(--gris); margin: 0 0 2px; }
-.info__precio strong { font-size: 24px; color: var(--azul); font-weight: 700; }
-.info__precio--cargando { width: 160px; height: 28px; border-radius: 6px; background: linear-gradient(100deg, #f4f4f6 30%, #ececf0 50%, #f4f4f6 70%); background-size: 200% 100%; animation: brillo 1.4s linear infinite; }
-.info__ahorro { display: inline-block; font-size: 13px; font-weight: 600; color: var(--rosa); margin: 4px 0 0; }
+.info__chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(133,51,255,.1); color: var(--acento); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .info__boton { display: flex; width: 100%; margin-top: 18px; white-space: normal; text-align: center; }
 
 @media (max-width: 1023px) {
@@ -156,6 +148,6 @@
   .esc__rotulo--izq { left: 8px; } .esc__rotulo--der { right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .esc__lienzo.animando, .cond__escenario, .cond__info, .cond__pastilla { transition: none; }
+  .esc__lienzo.animando, .cond__escenario, .cond__info, .cond__pastilla, .lupa { transition: none; }
   .dist__regla, .cargando .esc__lienzo::before { animation: none; }
 }

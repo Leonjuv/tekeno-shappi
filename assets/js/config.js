@@ -69,7 +69,7 @@ window.CONFIG = {
       { clave: 'phones', nombre: 'Celulares', etiqueta: 'celulares', cuerpo: 'Cuerpo', fotoExcelente: true },
       { clave: 'tablets', nombre: 'Tablets', etiqueta: 'tablets', cuerpo: 'Cuerpo', fotoExcelente: true },
       { clave: 'watches', nombre: 'Relojes', etiqueta: 'smartwatches', cuerpo: 'Caja', fotoExcelente: true },
-      { clave: 'laptops', nombre: 'Laptops', etiqueta: 'laptops', cuerpo: 'Carcasa y teclado', fotoExcelente: false,
+      { clave: 'laptops', nombre: 'Laptops', etiqueta: 'laptops', cuerpo: 'Carcasa y teclado', fotoExcelente: true,
         pantallaSiemprePremium: true },
     ],
   },

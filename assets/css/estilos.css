@@ -147,7 +147,7 @@ em { font-style: normal; color: var(--morado); }
 /* ── Beneficios ───────────────────────────────────────────── */
 .beneficios { padding: 48px 0; border-bottom: 1px solid var(--borde); }
 .beneficios__lista { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-.beneficio { display: flex; flex-direction: column; text-align: left; }
+.beneficio { display: flex; flex-direction: column; text-align: center; }
 .beneficio svg { align-self: center; width: 52px; height: 52px; fill: none; stroke: var(--morado); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 16px; }
 .beneficio h3 { font-size: 16px; margin-bottom: 4px; }
 .beneficio p { font-size: 14px; color: var(--gris); margin: 0; }

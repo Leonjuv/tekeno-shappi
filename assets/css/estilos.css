@@ -347,8 +347,8 @@ em { font-style: normal; color: var(--morado); }
   .aviso-superior { font-size: 12px; }
   .aviso-superior__lista { gap: 4px 16px; }
   .portada__fondo img { object-position: center 25%; }
-  .portada::after { background: linear-gradient(180deg, rgba(12,12,28,.35) 0%, rgba(12,12,28,.75) 40%, var(--noche) 85%); }
-  .portada__contenido { padding: 220px 20px 40px; }
+  .portada::after { background: linear-gradient(180deg, rgba(12,12,28,.7) 0%, rgba(12,12,28,.8) 50%, var(--noche) 92%); }
+  .portada__contenido { padding: 40px 20px 40px; }
   .portada__botones .boton { flex: 1 1 100%; }
   .portada__titulo { font-size: min(27px, 7.2vw); }
   .confianza__lista { grid-template-columns: 1fr; gap: 14px; }

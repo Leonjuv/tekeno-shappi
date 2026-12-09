@@ -158,6 +158,8 @@
           '<div class="fila">' + todos.slice(0, maximo).map(tarjeta).join('') + '</div>' +
         '</div>';
     }).join('');
+    window.SHAPPI_PRODUCTOS = productos;
+    document.dispatchEvent(new CustomEvent('shappi:productos', { detail: productos }));
     if (!html) { mostrarAviso(); return; }
     rejilla.innerHTML = html;
     rejilla.setAttribute('aria-busy', 'false');

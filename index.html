@@ -28,6 +28,7 @@
 <link rel="preload" href="assets/fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="stylesheet" href="assets/css/estilos.css?v=6">
+<link rel="stylesheet" href="assets/css/condiciones.css?v=1">
 </head>
 <body>
 
@@ -178,35 +179,7 @@
   </div>
 </section>
 
-<!-- 9. Condiciones -->
-<section class="seccion" id="condiciones">
-  <div class="contenedor">
-    <h2 class="seccion__titulo">Elige la condición que prefieras</h2>
-    <p class="seccion__bajada">Las dos funcionan al 100%. Lo único que cambia es cómo se ve por fuera.</p>
-    <div class="condiciones">
-      <article class="condicion condicion--premium">
-        <p class="condicion__nombre">Premium</p>
-        <h3>Casi como nuevo.</h3>
-        <dl>
-          <dt>Pantalla</dt><dd>Como nueva, sin marcas visibles.</dd>
-          <dt>Cuerpo</dt><dd>Puede tener alguna señal de uso mínima, casi imperceptible.</dd>
-          <dt>Funcionamiento</dt><dd>100% funcional, probado y verificado.</dd>
-        </dl>
-      </article>
-      <article class="condicion">
-        <p class="condicion__nombre">Excelente</p>
-        <h3>Muy buen estado, con leves señales de uso.</h3>
-        <dl>
-          <dt>Pantalla</dt><dd>En muy buen estado, sin afectaciones.</dd>
-          <dt>Cuerpo</dt><dd>Puede tener pequeños rasguños propios de un equipo reutilizado.</dd>
-          <dt>Funcionamiento</dt><dd>100% funcional, probado y verificado.</dd>
-        </dl>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- 10. Así funciona -->
+<!-- 9. Así funciona -->
 <section class="seccion seccion--oscura" id="como-funciona">
   <div class="contenedor">
     <h2 class="seccion__titulo">Así compras Shappi en Tekeno</h2>
@@ -217,6 +190,29 @@
       <li><span>4</span><h3>Shappi lo trae desde EE.UU.</h3><p>Se encarga del envío y de la aduana, así que tú no haces ningún trámite.</p></li>
       <li><span>5</span><h3>Lo recibes en tu casa</h3><p>Shappi te lo entrega a domicilio y desde ahí tienes 30 días de garantía.</p></li>
     </ol>
+  </div>
+</section>
+
+<!-- 10. Nuestras condiciones (Premium frente a Excelente) -->
+<section class="seccion seccion--gris cond" id="condiciones" data-condiciones>
+  <div class="contenedor">
+    <header class="cond__cabeza">
+      <p class="cond__eyebrow">Nuestras condiciones</p>
+      <h2 class="seccion__titulo">Dos condiciones. <em class="cond__cursiva">Mismo rendimiento.</em></h2>
+      <p class="seccion__bajada">La condición describe el aspecto del equipo, no cómo funciona.</p>
+    </header>
+
+    <div class="cond__tabs" role="tablist" aria-label="Categoría" data-tabs-cat></div>
+    <div class="cond__segmento" role="tablist" aria-label="Condición" data-tabs-cond></div>
+
+    <div class="cond__panel" role="tabpanel" id="condiciones-panel" aria-live="polite">
+      <div class="cond__escenario cargando">
+        <div class="esc__lienzo" data-lienzo></div>
+        <p class="cond__pista">Arrastra el divisor para comparar. <span class="solo-escritorio">Pasa el ratón por el equipo para verlo de cerca.</span><span class="solo-movil">Mantén pulsado sobre el equipo para verlo de cerca.</span></p>
+        <p class="cond__distancia" data-distancia></p>
+      </div>
+      <div class="cond__info" data-info></div>
+    </div>
   </div>
 </section>
 
@@ -297,7 +293,8 @@
 {"@type":"Question","name":"¿Y si necesito ayuda?","acceptedAnswer":{"@type":"Answer","text":"Escríbenos a info@tekeno.com y te respondemos."}}
 ]}
 </script>
-<script src="assets/js/config.js?v=3"></script>
-<script src="assets/js/productos.js?v=3"></script>
+<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/productos.js?v=4"></script>
+<script src="assets/js/condiciones.js?v=1" defer></script>
 </body>
 </html>

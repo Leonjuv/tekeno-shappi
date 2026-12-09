@@ -37,6 +37,7 @@
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
+section[id], details[id] { scroll-margin-top: 80px; }
 
 body {
   margin: 0;
@@ -124,11 +125,12 @@ em { font-style: normal; color: var(--morado); }
   color: var(--morado-claro); font-size: 13px; font-weight: 500; letter-spacing: .06em;
   margin-bottom: 20px;
 }
-.portada__titulo { font-size: clamp(32px, 4.6vw, 52px); font-weight: 600; margin-bottom: 18px; }
+.portada__contenido > .portada__titulo { max-width: 780px; }
+.portada__titulo { font-size: clamp(30px, 4.2vw, 50px); font-weight: 600; line-height: 1.08; letter-spacing: -.02em; margin-bottom: 18px; }
 .portada__titulo em { color: var(--morado-claro); }
 .sello-precio {
   display: inline-block; padding: 8px 16px; border-radius: var(--radio); background: var(--rosa);
-  color: #fff; font-weight: 600; font-size: 16px; margin-bottom: 18px; transform: rotate(-1.5deg);
+  color: #fff; font-weight: 600; font-size: 16px; margin-bottom: 18px;
 }
 .portada__bajada { font-size: clamp(16px, 2vw, 19px); color: rgba(255,255,255,.85); max-width: 560px; }
 .portada__botones { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 16px; }
@@ -145,11 +147,10 @@ em { font-style: normal; color: var(--morado); }
 /* ── Beneficios ───────────────────────────────────────────── */
 .beneficios { padding: 48px 0; border-bottom: 1px solid var(--borde); }
 .beneficios__lista { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-.beneficio svg { width: 30px; height: 30px; fill: none; stroke: var(--morado); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 10px; }
-.beneficio .tic { stroke: var(--rosa); }
+.beneficio { display: flex; flex-direction: column; text-align: left; }
+.beneficio svg { align-self: center; width: 52px; height: 52px; fill: none; stroke: var(--morado); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 16px; }
 .beneficio h3 { font-size: 16px; margin-bottom: 4px; }
 .beneficio p { font-size: 14px; color: var(--gris); margin: 0; }
-.beneficio:first-child h3 { color: var(--rosa); }
 
 /* ── Secciones ────────────────────────────────────────────── */
 .seccion { padding: 72px 0; }
@@ -306,7 +307,9 @@ em { font-style: normal; color: var(--morado); }
 .faq details:target summary h3 { color: var(--morado); }
 
 /* ── Cierre ───────────────────────────────────────────────── */
-.cierre { padding: 72px 0; background: var(--morado); color: #fff; }
+.cierre { position: relative; padding: 96px 0; background: var(--morado) url('../img/revision-camara.jpg') center / cover no-repeat; color: #fff; overflow: hidden; }
+.cierre::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(133,51,255,.92) 0%, rgba(110,35,225,.82) 55%, rgba(12,12,28,.75) 100%); }
+.cierre__caja { position: relative; z-index: 1; }
 .cierre__caja { text-align: center; max-width: 720px; }
 .cierre h2 { font-size: clamp(24px, 3.2vw, 34px); color: #fff; margin-bottom: 24px; }
 .cierre .boton { max-width: 100%; white-space: normal; text-align: center; }
@@ -347,6 +350,7 @@ em { font-style: normal; color: var(--morado); }
   .portada::after { background: linear-gradient(180deg, rgba(12,12,28,.35) 0%, rgba(12,12,28,.75) 40%, var(--noche) 85%); }
   .portada__contenido { padding: 220px 20px 40px; }
   .portada__botones .boton { flex: 1 1 100%; }
+  .portada__titulo { font-size: min(27px, 7.2vw); }
   .confianza__lista { grid-template-columns: 1fr; gap: 14px; }
   .confianza__lista li + li { border-left: 0; border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; }
   .confianza strong { font-size: 19px; }

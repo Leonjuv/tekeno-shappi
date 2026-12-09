@@ -9,7 +9,7 @@
   var C = window.CONFIG || {};
   var TIENDA = 'https://' + (C.tienda || 'tekeno.com');
   var URL_COLECCION = TIENDA + '/collections/' + (C.coleccion || 'shappi');
-  var CACHE = 'tk-shappi-productos';
+  var CACHE = 'tk-shappi-productos-v2';
   var CACHE_MINUTOS = 10;
 
   /* ── Enlaces ─────────────────────────────────────────────── */
@@ -32,7 +32,7 @@
     cajaCategorias.innerHTML = C.categorias.map(function (cat) {
       var url = cat.etiqueta ? URL_COLECCION + '/' + cat.etiqueta : URL_COLECCION;
       var foto = cat.imagen
-        ? '<img src="' + cat.imagen + '" alt="" loading="lazy" width="400" height="400">'
+        ? '<img src="' + cat.imagen + '" alt="' + escapar(cat.alt || cat.nombre) + '" loading="lazy" width="400" height="400">'
         : '';
       return '<a class="categoria' + (cat.imagen ? '' : ' categoria--sin-foto') + '" href="' + url + '" target="_blank" rel="noopener">' +
              foto + '<span>' + cat.nombre + '</span></a>';
@@ -63,6 +63,19 @@
 
   var CAMION = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
 
+  var REVISADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
+
+  function etiquetas(producto) {
+    return (producto.tags || []).map(function (t) { return String(t).toLowerCase(); });
+  }
+
+  function condicion(producto) {
+    var t = etiquetas(producto);
+    if (t.indexOf('premium') !== -1) return 'Premium';
+    if (t.indexOf('excelente') !== -1) return 'Excelente';
+    return '';
+  }
+
   var AVISO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6"/></svg>';
 
   /* ── Tarjeta ─────────────────────────────────────────────── */
@@ -74,6 +87,7 @@
     var foto = producto.featuredImage;
 
     var insignia = '';
+    var cond = condicion(producto);
     if (agotado) {
       insignia = '<span class="tarjeta__insignia tarjeta__insignia--agotado">Agotado</span>';
     } else if (hayOferta) {
@@ -88,7 +102,9 @@
             ? '<img src="' + escapar(medida(foto.url, 500)) + '" alt="' + escapar(foto.altText || producto.title) + '" loading="lazy" width="500" height="625">'
             : '') +
           insignia +
+          (cond ? '<span class="tarjeta__condicion tarjeta__condicion--' + cond.toLowerCase() + '">' + cond + '</span>' : '') +
         '</div>' +
+        '<span class="tarjeta__revisado">' + REVISADO + 'Revisado por Shappi</span>' +
         '<h3 class="tarjeta__titulo">' + escapar(producto.title) + '</h3>' +
         '<div class="tarjeta__precios">' +
           '<span class="tarjeta__precio' + (hayOferta ? ' tarjeta__precio--oferta' : '') + '"><span>' +
@@ -106,7 +122,7 @@
   }
 
   /* ── Pintar ──────────────────────────────────────────────── */
-  var rejilla = document.getElementById('rejilla');
+  var rejilla = document.getElementById('grupos');
   var aviso = document.getElementById('aviso');
 
   function mostrarAviso(titulo, texto) {
@@ -122,9 +138,46 @@
       mostrarAviso();
       return;
     }
-    rejilla.innerHTML = productos.map(tarjeta).join('');
+    var maximo = C.maximoPorCategoria || 30;
+    var cats = Array.isArray(C.categorias) ? C.categorias : [];
+    var html = cats.map(function (cat) {
+      var etq = String(cat.etiqueta || '').toLowerCase();
+      var todos = productos.filter(function (p) { return etiquetas(p).indexOf(etq) !== -1; });
+      if (!todos.length) return '';
+      var url = URL_COLECCION + '/' + cat.etiqueta;
+      return '' +
+        '<div class="grupo">' +
+          '<div class="grupo__cabeza">' +
+            '<h3 class="grupo__titulo">' + escapar(cat.nombre) + ' <span>(' + todos.length + ')</span></h3>' +
+            '<div class="grupo__acciones">' +
+              '<a class="grupo__enlace" href="' + url + '" target="_blank" rel="noopener">Ver todos</a>' +
+              '<button class="grupo__flecha" type="button" data-mover="-1" aria-label="Ver anteriores">‹</button>' +
+              '<button class="grupo__flecha" type="button" data-mover="1" aria-label="Ver siguientes">›</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="fila">' + todos.slice(0, maximo).map(tarjeta).join('') + '</div>' +
+        '</div>';
+    }).join('');
+    if (!html) { mostrarAviso(); return; }
+    rejilla.innerHTML = html;
     rejilla.setAttribute('aria-busy', 'false');
   }
+
+  /* ── Enlaces a una pregunta: la abren ─────────────────────── */
+  function abrirPregunta() {
+    var d = location.hash && document.querySelector('details' + location.hash);
+    if (d) d.open = true;
+  }
+  window.addEventListener('hashchange', abrirPregunta);
+  abrirPregunta();
+
+  /* ── Flechas de cada fila ─────────────────────────────────── */
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest && e.target.closest('.grupo__flecha');
+    if (!f) return;
+    var fila = f.closest('.grupo').querySelector('.fila');
+    fila.scrollBy({ left: Number(f.getAttribute('data-mover')) * fila.clientWidth * 0.9, behavior: 'smooth' });
+  });
 
   /* ── «Importante»: la burbuja se abre al tocarla (móvil) sin abrir el producto ── */
   function cerrarBurbujas(salvo) {
@@ -153,7 +206,7 @@
     '  collection(handle: $handle) {' +
     '    products(first: $cantidad) {' +
     '      nodes {' +
-    '        title handle availableForSale' +
+    '        title handle availableForSale tags' +
     '        featuredImage { url altText }' +
     '        priceRange { minVariantPrice { amount currencyCode } }' +
     '        compareAtPriceRange { minVariantPrice { amount currencyCode } }' +

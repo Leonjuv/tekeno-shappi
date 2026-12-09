@@ -34,13 +34,14 @@ window.CONFIG = {
      Sale al pasar el ratón o al tocar la etiqueta roja.            */
   nota: 'Los celulares y productos electrónicos de Shappi deben ser comprados por separado y sin mezclar con otros productos de Tekeno. Para más información, por favor contáctenos a info@tekeno.com.',
 
-  /* Categorías destacadas. «etiqueta» filtra la colección por esa
-     etiqueta de producto en Tekeno; si la dejas vacía, el enlace
-     lleva a la colección completa.                                */
+  /* Categorías. «etiqueta» es la etiqueta del producto en Tekeno: sirve
+     para el enlace de la tarjeta y para agrupar los equipos.
+     «maximo» es cuántos equipos salen por categoría.               */
+  maximoPorCategoria: 30,
   categorias: [
-    { nombre: 'Celulares', etiqueta: 'celulares', imagen: 'assets/img/cat-celulares.jpg' },
-    { nombre: 'Laptops', etiqueta: 'laptops', imagen: 'assets/img/cat-laptops.jpg' },
-    { nombre: 'Tablets', etiqueta: 'tablets', imagen: 'assets/img/cat-tablets.jpg' },
-    { nombre: 'Relojes', etiqueta: 'smartwatches', imagen: 'assets/img/cat-relojes.jpg' },
+    { nombre: 'Celulares', etiqueta: 'celulares', imagen: 'assets/img/cat-celulares.jpg', alt: 'Celulares reacondicionados' },
+    { nombre: 'Laptops', etiqueta: 'laptops', imagen: 'assets/img/cat-laptops.jpg', alt: 'Laptops reacondicionadas' },
+    { nombre: 'Tablets', etiqueta: 'tablets', imagen: 'assets/img/cat-tablets.jpg', alt: 'Tablets reacondicionadas' },
+    { nombre: 'Relojes inteligentes', etiqueta: 'smartwatches', imagen: 'assets/img/cat-relojes.jpg', alt: 'Relojes inteligentes reacondicionados' },
   ],
 };
